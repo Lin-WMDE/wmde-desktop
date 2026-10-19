@@ -9,7 +9,8 @@ pkgname=wmde-desktop
 # exactly what happened once: the theme defaults left the old packages, the new dependency
 # was never seen, and the desktop lost every appearance default it had.
 # 1.10.2.1: rtkit below.
-pkgver=1.10.2.1
+# 1.10.2.2: accountsservice below.
+pkgver=1.10.2.2
 pkgrel=1
 pkgdesc="WMDE desktop metapackage: installs the full WMDE environment"
 arch=('any')
@@ -50,10 +51,15 @@ license=('GPL-3.0-only')
 # scripts and source code; it is in the Start menu, not pinned to the panel.
 # rtkit: real-time priority for PipeWire, which runs without it but then crackles under
 # load. Policy for the whole desktop, so here and not in a component.
+# accountsservice: org.freedesktop.Accounts, the user's display name and avatar. The Start
+# menu footer shows the user from it (without the daemon the footer is empty), and the
+# Users and Region & Language pages of the settings read and write accounts through it.
+# D-Bus activated, nothing has to enable it.
 depends=('wmde-session' 'wmde-files' 'wmde-term' 'wmde-edit' 'wmde-settings' 'wmde-themes'
          'qt6ct'
          'noto-fonts' 'noto-fonts-emoji' 'ttf-dejavu' 'gnu-free-fonts'
-         'vulkan-icd-loader' 'vulkan-driver' 'power-profiles-daemon' 'rtkit')
+         'vulkan-icd-loader' 'vulkan-driver' 'power-profiles-daemon' 'rtkit'
+         'accountsservice')
 # TODO (as they land): 'wmde-config' 'inter-font'
 
 package() {
