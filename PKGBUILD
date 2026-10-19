@@ -10,7 +10,8 @@ pkgname=wmde-desktop
 # was never seen, and the desktop lost every appearance default it had.
 # 1.10.2.1: rtkit below.
 # 1.10.2.2: accountsservice below.
-pkgver=1.10.2.2
+# 1.10.3.0: release 1.10.3.
+pkgver=1.10.3.0
 pkgrel=1
 pkgdesc="WMDE desktop metapackage: installs the full WMDE environment"
 arch=('any')
