@@ -11,7 +11,8 @@ pkgname=wmde-desktop
 # 1.10.2.1: rtkit below.
 # 1.10.2.2: accountsservice below.
 # 1.10.3.0: release 1.10.3.
-pkgver=1.10.3.0
+# 1.11.0.0: release 1.11.0 (COSMIC 1.11).
+pkgver=1.11.0.0
 pkgrel=1
 pkgdesc="WMDE desktop metapackage: installs the full WMDE environment"
 arch=('any')
