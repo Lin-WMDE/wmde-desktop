@@ -1,0 +1,18 @@
+#!/bin/bash
+# Records the packages whose upgrade takes effect only after a reboot (95-wmde-reboot-required.hook).
+# Package names arrive on stdin, one per line (NeedsTargets). /run is a tmpfs, so the list
+# clears itself on the next boot; the system update page of Settings reads it to offer a
+# reboot, whether the upgrade ran from there or from a terminal.
+set -u
+
+dir=/run/wmde
+list=$dir/reboot-required
+
+mkdir -p "$dir" || exit 0
+tmp=$(mktemp "$dir/.reboot-required.XXXXXX") || exit 0
+{
+  if [[ -f $list ]]; then cat "$list"; fi
+  cat
+} | sed '/^$/d' | sort -u > "$tmp"
+chmod 644 "$tmp"
+mv -f "$tmp" "$list"

@@ -1,0 +1,78 @@
+#!/bin/bash
+# Merges the .pacnew files of the configs the WMDE installer edits (90-wmde-pacnew.hook), so
+# a user who never opens /etc keeps getting Arch's new defaults. Every other .pacnew stays
+# as in plain Arch and is only reported.
+#
+# Contract with the installer (iso repo, usr/lib/wmde-install/prepare): it writes the
+# mirrorlist below verbatim, enables [multilib] and appends a [wmde] section to
+# pacman.conf. A change there has to be mirrored here.
+set -u
+
+WMDE_MIRROR='Server = https://geo.mirror.pkgbuild.com/$repo/os/$arch'
+
+log() {
+  echo "wmde-pacnew: $*"
+  logger -t wmde-pacnew -- "$*" 2>/dev/null || true
+}
+
+# Effective lines: comments, blank lines and surrounding whitespace dropped.
+effective() {
+  sed -e 's/#.*//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^$/d' -- "$1"
+}
+
+merge_mirrorlist() {
+  local f=/etc/pacman.d/mirrorlist
+  [[ -f $f.pacnew ]] || return 0
+  if [[ $(effective "$f") == "$WMDE_MIRROR" ]]; then
+    rm -f -- "$f.pacnew"
+    log "$f is the WMDE default, $f.pacnew dropped"
+  else
+    log "$f was edited by hand, $f.pacnew left for a manual merge"
+  fi
+}
+
+merge_pacman_conf() {
+  local f=/etc/pacman.conf
+  local new=$f.pacnew cand lost
+  [[ -f $new ]] || return 0
+  # Next to the target, so the final mv is an atomic rename on the same filesystem.
+  cand=$(mktemp /etc/.pacman.conf.wmde.XXXXXX) || { log "mktemp failed, $new left"; return 0; }
+  cp -- "$new" "$cand"
+
+  # Carry over the installer's edits, but only those the live file still has.
+  if effective "$f" | grep -qx '\[multilib\]'; then
+    sed -i 's/^#\[multilib\]$/[multilib]/; /^\[multilib\]$/{n;s/^#Include/Include/}' "$cand"
+  fi
+  if effective "$f" | grep -qx '\[wmde\]' && ! effective "$cand" | grep -qx '\[wmde\]'; then
+    printf '\n' >> "$cand"
+    # The live [wmde] section verbatim, up to the next section header.
+    awk '/^[[:space:]]*\[/ { in_wmde = ($0 ~ /^[[:space:]]*\[wmde\][[:space:]]*$/) } in_wmde' \
+      "$f" >> "$cand"
+  fi
+
+  # Replace only when nothing of the live file is lost: every effective line of it is in
+  # the candidate. Anything else (own repositories, IgnorePkg, changed options) is a hand
+  # edit, and the .pacnew stays for a manual merge.
+  lost=$(grep -vxF -f <(effective "$cand") <(effective "$f"))
+  if [[ -n $lost ]]; then
+    rm -f -- "$cand"
+    log "$f has settings of its own, $new left for a manual merge: $(paste -sd ';' <<<"$lost")"
+    return 0
+  fi
+  cp -p -- "$f" "$f.wmde-old"
+  chmod 644 "$cand"
+  mv -f -- "$cand" "$f"
+  rm -f -- "$new"
+  log "$f replaced by the new version with the WMDE settings carried over, previous one kept as $f.wmde-old"
+}
+
+report_rest() {
+  local rest
+  rest=$(find /etc -xdev -name '*.pacnew' -type f 2>/dev/null | sort | paste -sd ' ')
+  [[ -z $rest ]] || log "left for a manual merge: $rest"
+}
+
+merge_mirrorlist
+merge_pacman_conf
+report_rest
+exit 0

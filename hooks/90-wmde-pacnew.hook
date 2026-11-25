@@ -1,0 +1,17 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Path
+Target = etc/*
+
+[Action]
+Description = Merging configuration updates (.pacnew) WMDE knows how to merge...
+When = PostTransaction
+Depends = bash
+Depends = coreutils
+Depends = findutils
+Depends = gawk
+Depends = grep
+Depends = sed
+Depends = util-linux
+Exec = /usr/lib/wmde/pacnew-merge

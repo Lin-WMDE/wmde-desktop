@@ -1,0 +1,39 @@
+[Trigger]
+Operation = Upgrade
+Type = Package
+# Kernel, CPU microcode, init and libc
+Target = linux
+Target = amd-ucode
+Target = intel-ucode
+Target = systemd
+Target = glibc
+# Graphics stack loaded by the compositor
+Target = mesa
+Target = vulkan-*
+Target = nvidia*
+# WMDE processes that run for the whole session. Applications started on demand (terminal,
+# notepad, settings, viewer and the like) pick up the new binary on their next start.
+Target = wmde-applets
+Target = wmde-bg
+Target = wmde-comp
+Target = wmde-files
+Target = wmde-greetd
+Target = wmde-greeter
+Target = wmde-greeter-dm
+Target = wmde-idle
+Target = wmde-notifications
+Target = wmde-osd
+Target = wmde-panel
+Target = wmde-portal
+Target = wmde-session
+Target = wmde-settings-daemon
+Target = wmde-start-menu
+
+[Action]
+Description = Noting updates that take effect after a reboot...
+When = PostTransaction
+Depends = bash
+Depends = coreutils
+Depends = sed
+Exec = /usr/lib/wmde/reboot-required
+NeedsTargets

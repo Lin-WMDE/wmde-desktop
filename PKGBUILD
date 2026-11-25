@@ -1,6 +1,10 @@
 # Maintainer: WMDE <https://wmde.fun>
 # Metapackage: pulls the whole WMDE environment in one `pacman -S wmde-desktop`.
 # Grows as components land: wmde-files, wmde-config, inter-font.
+# Also carries the system-wide pacman policy of WMDE: hooks that merge the .pacnew files
+# the installer's edits cause and note updates that need a reboot (hooks/, lib/). They
+# live here rather than in Settings because they must act on a `pacman -Syu` run from a
+# terminal just the same.
 pkgname=wmde-desktop
 # Four numbers like every package of the stack: <COSMIC>.<WMDE release>.<version within
 # the release>. This metapackage has a STATIC pkgver - no pkgver() function - so the fourth
@@ -14,7 +18,8 @@ pkgname=wmde-desktop
 # 1.11.0.0: release 1.11.0 (COSMIC 1.11).
 # 1.11.1.0: release 1.11.1.
 # 1.12.0.0: release 1.12.0 (COSMIC 1.12).
-pkgver=1.12.0.0
+# 1.12.0.1: kernel-modules-hook, the .pacnew and reboot-required pacman hooks.
+pkgver=1.12.0.1
 pkgrel=1
 pkgdesc="WMDE desktop metapackage: installs the full WMDE environment"
 arch=('any')
@@ -59,13 +64,23 @@ license=('GPL-3.0-only')
 # menu footer shows the user from it (without the daemon the footer is empty), and the
 # Users and Region & Language pages of the settings read and write accounts through it.
 # D-Bus activated, nothing has to enable it.
+# kernel-modules-hook: keeps the running kernel's modules on disk after a kernel upgrade,
+# so a USB stick or any device whose driver is not loaded yet still works until the
+# reboot. Its cleanup service ships disabled; wmde-desktop.install enables it.
 depends=('wmde-session' 'wmde-files' 'wmde-term' 'wmde-edit' 'wmde-settings' 'wmde-themes'
          'qt6ct'
          'noto-fonts' 'noto-fonts-emoji' 'ttf-dejavu' 'gnu-free-fonts'
          'vulkan-icd-loader' 'vulkan-driver' 'power-profiles-daemon' 'rtkit'
-         'accountsservice')
+         'accountsservice' 'kernel-modules-hook')
 # TODO (as they land): 'wmde-config' 'inter-font'
+makedepends=('git')
+install="$pkgname.install"
+source=("$pkgname::git+https://github.com/Lin-WMDE/wmde-desktop.git#branch=master")
+sha256sums=('SKIP')
 
 package() {
-  :
+  cd "$srcdir/$pkgname"
+  install -Dm644 -t "$pkgdir/usr/share/libalpm/hooks" \
+    hooks/90-wmde-pacnew.hook hooks/95-wmde-reboot-required.hook
+  install -Dm755 -t "$pkgdir/usr/lib/wmde" lib/pacnew-merge lib/reboot-required
 }
