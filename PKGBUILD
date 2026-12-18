@@ -21,7 +21,8 @@ pkgname=wmde-desktop
 # 1.12.0.1: kernel-modules-hook, the .pacnew and reboot-required pacman hooks.
 # 1.12.1.0: release 1.12.1.
 # 1.12.2.0: release 1.12.2.
-pkgver=1.12.2.0
+# 1.12.2.1: wmde-components below.
+pkgver=1.12.2.1
 pkgrel=1
 pkgdesc="WMDE desktop metapackage: installs the full WMDE environment"
 arch=('any')
@@ -69,11 +70,15 @@ license=('GPL-3.0-only')
 # kernel-modules-hook: keeps the running kernel's modules on disk after a kernel upgrade,
 # so a USB stick or any device whose driver is not loaded yet still works until the
 # reboot. Its cleanup service ships disabled; wmde-desktop.install enables it.
+# wmde-components: the descriptions of the optional components (.ron files only). The
+# Optional components page of the settings and the VPN plugin install buttons read them;
+# without the package the page is empty and every install button fails. The
+# wmde-component-* metapackages themselves stay on demand.
 depends=('wmde-session' 'wmde-files' 'wmde-term' 'wmde-edit' 'wmde-settings' 'wmde-themes'
          'qt6ct'
          'noto-fonts' 'noto-fonts-emoji' 'ttf-dejavu' 'gnu-free-fonts'
          'vulkan-icd-loader' 'vulkan-driver' 'power-profiles-daemon' 'rtkit'
-         'accountsservice' 'kernel-modules-hook')
+         'accountsservice' 'kernel-modules-hook' 'wmde-components')
 # TODO (as they land): 'wmde-config' 'inter-font'
 makedepends=('git')
 install="$pkgname.install"
