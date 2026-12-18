@@ -20,7 +20,8 @@ pkgname=wmde-desktop
 # 1.12.0.0: release 1.12.0 (COSMIC 1.12).
 # 1.12.0.1: kernel-modules-hook, the .pacnew and reboot-required pacman hooks.
 # 1.12.1.0: release 1.12.1.
-pkgver=1.12.1.0
+# 1.12.2.0: release 1.12.2.
+pkgver=1.12.2.0
 pkgrel=1
 pkgdesc="WMDE desktop metapackage: installs the full WMDE environment"
 arch=('any')
