@@ -22,7 +22,8 @@ pkgname=wmde-desktop
 # 1.12.1.0: release 1.12.1.
 # 1.12.2.0: release 1.12.2.
 # 1.12.2.1: wmde-components below.
-pkgver=1.12.2.1
+# 1.12.2.2: the polkit rule for mounting internal disks.
+pkgver=1.12.2.2
 pkgrel=1
 pkgdesc="WMDE desktop metapackage: installs the full WMDE environment"
 arch=('any')
@@ -90,4 +91,5 @@ package() {
   install -Dm644 -t "$pkgdir/usr/share/libalpm/hooks" \
     hooks/90-wmde-pacnew.hook hooks/95-wmde-reboot-required.hook
   install -Dm755 -t "$pkgdir/usr/lib/wmde" lib/pacnew-merge lib/reboot-required
+  install -Dm644 -t "$pkgdir/usr/share/polkit-1/rules.d" polkit/50-wmde-udisks-mount.rules
 }
