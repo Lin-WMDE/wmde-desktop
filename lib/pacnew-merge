@@ -5,10 +5,12 @@
 #
 # Contract with the installer (iso repo, usr/lib/wmde-install/prepare): it writes the
 # mirrorlist below verbatim, enables [multilib] and appends a [wmde] section to
-# pacman.conf. A change there has to be mirrored here.
+# pacman.conf. A change there has to be mirrored here. The same holds for wmde-session: its
+# .install puts the mdns entry below on the hosts line of nsswitch.conf.
 set -u
 
 WMDE_MIRROR='Server = https://geo.mirror.pkgbuild.com/$repo/os/$arch'
+WMDE_MDNS='mdns_minimal [NOTFOUND=return]'
 
 log() {
   echo "wmde-pacnew: $*"
@@ -50,9 +52,32 @@ merge_pacman_conf() {
       "$f" >> "$cand"
   fi
 
-  # Replace only when nothing of the live file is lost: every effective line of it is in
-  # the candidate. Anything else (own repositories, IgnorePkg, changed options) is a hand
-  # edit, and the .pacnew stays for a manual merge.
+  # Anything else (own repositories, IgnorePkg, changed options) is a hand edit.
+  replace_if_kept "$f" "$cand"
+}
+
+merge_nsswitch() {
+  local f=/etc/nsswitch.conf
+  local new=$f.pacnew cand
+  [[ -f $new ]] || return 0
+  cand=$(mktemp /etc/.nsswitch.conf.wmde.XXXXXX) || { log "mktemp failed, $new left"; return 0; }
+  cp -- "$new" "$cand"
+
+  # Carry the mdns entry over the way wmde-session puts it in: before the first resolve or
+  # dns of the hosts line.
+  if grep -E '^[[:space:]]*hosts:' "$f" | grep -qF "$WMDE_MDNS" \
+    && ! grep -Eq '^[[:space:]]*hosts:.*mdns' "$cand"; then
+    sed -E -i '/^[[:space:]]*hosts:/s/([[:space:]:])(resolve|dns)([[:space:]]|$)/\1mdns_minimal [NOTFOUND=return] \2\3/' "$cand"
+  fi
+  replace_if_kept "$f" "$cand"
+}
+
+# Puts the candidate in place of $1 only when nothing of the live file is lost: every
+# effective line of it is in the candidate. Otherwise the live file was edited by hand, and
+# the .pacnew stays for a manual merge.
+replace_if_kept() {
+  local f=$1 cand=$2 lost
+  local new=$f.pacnew
   lost=$(grep -vxF -f <(effective "$cand") <(effective "$f"))
   if [[ -n $lost ]]; then
     rm -f -- "$cand"
@@ -74,5 +99,6 @@ report_rest() {
 
 merge_mirrorlist
 merge_pacman_conf
+merge_nsswitch
 report_rest
 exit 0

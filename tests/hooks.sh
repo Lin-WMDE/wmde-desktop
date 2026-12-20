@@ -53,6 +53,33 @@ installer_edit() {
 }
 GEO='Server = https://geo.mirror.pkgbuild.com/$repo/os/$arch'
 
+# Synthetic nsswitch.conf shaped like Arch's filesystem package (old and new versions), and
+# the hosts entry wmde-session's .install writes.
+nss_old() {
+cat <<'EOF'
+# Name Service Switch configuration file.
+passwd: files systemd
+group: files [SUCCESS=merge] systemd
+shadow: files systemd
+
+publickey: files
+
+hosts: mymachines resolve [!UNAVAIL=return] files myhostname dns
+networks: files
+
+protocols: files
+services: files
+EOF
+}
+nss_new() {
+  # The new version adds a database and rewords the header.
+  nss_old | sed 's/^services: files$/services: files\nnetgroup: files/; s/^# Name Service Switch configuration file\.$/# Name Service Switch configuration file (new)./'
+}
+session_mdns() {
+  sed -E '/^[[:space:]]*hosts:/s/([[:space:]:])(resolve|dns)([[:space:]]|$)/\1mdns_minimal [NOTFOUND=return] \2\3/'
+}
+MDNS_HOSTS='hosts: mymachines mdns_minimal [NOTFOUND=return] resolve [!UNAVAIL=return] files myhostname dns'
+
 check() { if eval "$2"; then echo "  ok: $1"; else echo "  FAIL: $1"; echo "$1" >> "$T/fails"; fi; }
 
 run_case() {
@@ -97,6 +124,23 @@ run_case conf-ignorepkg \
 run_case conf-own-repo \
   'stock_old | installer_edit > pacman.conf; printf "\n[wmde-dev]\nSigLevel = Never\nServer = http://172.17.6.1/repo\n" >> pacman.conf; stock_new > pacman.conf.pacnew' \
   'check "pacnew left" "[[ -e pacman.conf.pacnew ]]"'
+
+run_case nss-mdns \
+  'nss_old | session_mdns > nsswitch.conf; nss_new > nsswitch.conf.pacnew' \
+  'check "pacnew gone" "[[ ! -e nsswitch.conf.pacnew ]]"; check "old kept" "[[ -e nsswitch.conf.wmde-old ]]";
+   check "new database in" "grep -qx \"netgroup: files\" nsswitch.conf";
+   check "mdns before resolve" "grep -qxF \"\$MDNS_HOSTS\" nsswitch.conf";
+   check "mdns once" "[[ \$(grep -o mdns_minimal nsswitch.conf | wc -l) == 1 ]]";
+   check "mode 644" "[[ \$(stat -c %a nsswitch.conf) == 644 ]]"'
+
+run_case nss-no-mdns \
+  'nss_old > nsswitch.conf; nss_new > nsswitch.conf.pacnew' \
+  'check "replaced" "[[ ! -e nsswitch.conf.pacnew ]]"; check "no mdns added" "! grep -q mdns nsswitch.conf"'
+
+run_case nss-hand-edit \
+  'nss_old | session_mdns | sed "s/^networks: files$/networks: files dns/" > nsswitch.conf; nss_new > nsswitch.conf.pacnew' \
+  'check "pacnew left" "[[ -e nsswitch.conf.pacnew ]]"; check "conf untouched" "grep -qx \"networks: files dns\" nsswitch.conf";
+   check "no temp left" "! ls -a | grep -q \"^.nsswitch.conf.wmde\""'
 
 run_case other-pacnew \
   'echo x > makepkg.conf; echo y > makepkg.conf.pacnew' \
