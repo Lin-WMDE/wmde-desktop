@@ -23,7 +23,7 @@ pkgname=wmde-desktop
 # 1.12.2.0: release 1.12.2.
 # 1.12.2.1: wmde-components below.
 # 1.12.2.2: the polkit rule for mounting internal disks.
-pkgver=1.12.2.3
+pkgver=1.12.3.0
 pkgrel=1
 pkgdesc="WMDE desktop metapackage: installs the full WMDE environment"
 arch=('any')
