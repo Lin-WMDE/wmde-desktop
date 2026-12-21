@@ -23,7 +23,9 @@ pkgname=wmde-desktop
 # 1.12.2.0: release 1.12.2.
 # 1.12.2.1: wmde-components below.
 # 1.12.2.2: the polkit rule for mounting internal disks.
-pkgver=1.12.3.0
+# 1.12.3.0: release 1.12.3.
+# 1.12.3.1: vlc and xdg-terminal-exec below.
+pkgver=1.12.3.1
 pkgrel=1
 pkgdesc="WMDE desktop metapackage: installs the full WMDE environment"
 arch=('any')
@@ -75,11 +77,21 @@ license=('GPL-3.0-only')
 # Optional components page of the settings and the VPN plugin install buttons read them;
 # without the package the page is empty and every install button fails. The
 # wmde-component-* metapackages themselves stay on demand.
+# vlc: the default player, wmde-session's mimeapps list assigns it video and audio. Arch
+# splits its plugins: vlc alone opens a window but plays next to nothing. ffmpeg decodes
+# (h264, h265, aac and the rest), ass and freetype draw subtitles, pulse is the sound
+# output; vlc-plugins-base (mkv, av1, vpx, opus, flac, mp3, MPRIS) comes in through them.
+# vlc-plugins-all would add another 97 MiB for discs, network shares, encoders and
+# visualizations: that is wmde-component-vlc.
+# xdg-terminal-exec: starts the user's terminal for everything outside the stack. GLib tries
+# it first for launchers with Terminal=true, and its own list has no wmde-term.
 depends=('wmde-session' 'wmde-files' 'wmde-term' 'wmde-edit' 'wmde-settings' 'wmde-themes'
          'qt6ct'
          'noto-fonts' 'noto-fonts-emoji' 'ttf-dejavu' 'gnu-free-fonts'
          'vulkan-icd-loader' 'vulkan-driver' 'power-profiles-daemon' 'rtkit'
-         'accountsservice' 'kernel-modules-hook' 'wmde-components')
+         'accountsservice' 'kernel-modules-hook' 'wmde-components'
+         'vlc' 'vlc-plugin-ffmpeg' 'vlc-plugin-ass' 'vlc-plugin-freetype' 'vlc-plugin-pulse'
+         'xdg-terminal-exec')
 # TODO (as they land): 'wmde-config' 'inter-font'
 makedepends=('git')
 install="$pkgname.install"
