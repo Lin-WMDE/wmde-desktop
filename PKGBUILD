@@ -27,7 +27,8 @@ pkgname=wmde-desktop
 # 1.12.3.1: vlc and xdg-terminal-exec below.
 # 1.12.3.2: usb_modeswitch and modemmanager below.
 # 1.12.3.3: the NetworkManager profile for mobile modems.
-pkgver=1.12.3.3
+# 1.12.3.4: wmde-calc below.
+pkgver=1.12.3.4
 pkgrel=1
 pkgdesc="WMDE desktop metapackage: installs the full WMDE environment"
 arch=('any')
@@ -66,6 +67,7 @@ license=('GPL-3.0-only')
 # this metapackage, the components stay.
 # wmde-edit: the notepad. wmde-session's mimeapps list assigns it plain text, configs,
 # scripts and source code; it is in the Start menu, not pinned to the panel.
+# wmde-calc: the calculator; nothing else in the stack does arithmetic.
 # rtkit: real-time priority for PipeWire, which runs without it but then crackles under
 # load. Policy for the whole desktop, so here and not in a component.
 # accountsservice: org.freedesktop.Accounts, the user's display name and avatar. The Start
@@ -93,7 +95,7 @@ license=('GPL-3.0-only')
 # built into laptops: connection through NetworkManager, SMS, USSD, signal. Its service ships
 # disabled; wmde-desktop.install enables it.
 depends=('wmde-session' 'wmde-files' 'wmde-term' 'wmde-edit' 'wmde-settings' 'wmde-themes'
-         'qt6ct'
+         'wmde-calc' 'qt6ct'
          'noto-fonts' 'noto-fonts-emoji' 'ttf-dejavu' 'gnu-free-fonts'
          'vulkan-icd-loader' 'vulkan-driver' 'power-profiles-daemon' 'rtkit'
          'accountsservice' 'kernel-modules-hook' 'wmde-components'
