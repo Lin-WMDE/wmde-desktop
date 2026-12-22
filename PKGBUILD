@@ -28,7 +28,8 @@ pkgname=wmde-desktop
 # 1.12.3.2: usb_modeswitch and modemmanager below.
 # 1.12.3.3: the NetworkManager profile for mobile modems.
 # 1.12.3.4: wmde-calc below.
-pkgver=1.12.3.4
+# 1.12.3.5: modem mode and the port rule for the ZOWEE E3372-325 stick.
+pkgver=1.12.3.5
 pkgrel=1
 pkgdesc="WMDE desktop metapackage: installs the full WMDE environment"
 arch=('any')
@@ -116,4 +117,6 @@ package() {
   # 600: NetworkManager refuses a profile that others can read.
   install -Dm600 -t "$pkgdir/usr/lib/NetworkManager/system-connections" \
     networkmanager/wmde-mobile.nmconnection
+  install -Dm644 -t "$pkgdir/usr/share/usb_modeswitch" 'usb_modeswitch/12d1:1f01:uMa=Mobile'
+  install -Dm644 -t "$pkgdir/usr/lib/udev/rules.d" udev/78-wmde-modem.rules
 }

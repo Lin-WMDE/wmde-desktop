@@ -1,0 +1,12 @@
+# Runs after 77-mm-*.rules of ModemManager, which set the types of the ports.
+ACTION=="remove", GOTO="wmde_modem_end"
+SUBSYSTEM!="tty", GOTO="wmde_modem_end"
+
+# ZOWEE E3372-325, a Huawei E3372 clone that calls itself "Mobile". Port 02, the main one on
+# genuine sticks, leaves out the line break before its replies and swaps the ones after ERROR:
+# ModemManager waits for a timeout on almost every command and is not ready for minutes. Port 01
+# is diagnostics and never answers. Port 00 takes every command and is ready in seconds.
+ENV{ID_VENDOR_ID}=="12d1", ENV{ID_MODEL_ID}=="155e", ENV{ID_VENDOR}=="Mobile", \
+  ENV{ID_USB_INTERFACE_NUM}=="01|02", ENV{ID_MM_PORT_IGNORE}="1"
+
+LABEL="wmde_modem_end"

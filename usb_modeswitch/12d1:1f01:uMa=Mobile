@@ -1,0 +1,7 @@
+# ZOWEE E3372-325, a Huawei E3372 clone that calls itself "Mobile".
+# The stock 12d1:1f01 turns it into a network card (HiLink), where the firmware has USSD
+# switched off. HuaweiAltMode turns it into a modem that ModemManager drives. Genuine Huawei
+# sticks name another manufacturer and keep the stock entry.
+TargetVendor=0x12d1
+TargetProductList="14db,14dc,155e"
+HuaweiAltMode=1
