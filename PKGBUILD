@@ -29,7 +29,8 @@ pkgname=wmde-desktop
 # 1.12.3.3: the NetworkManager profile for mobile modems.
 # 1.12.3.4: wmde-calc below.
 # 1.12.3.5: modem mode and the port rule for the ZOWEE E3372-325 stick.
-pkgver=1.12.3.5
+# 1.12.3.6: wmde-modemmanager-daemon below.
+pkgver=1.12.3.6
 pkgrel=1
 pkgdesc="WMDE desktop metapackage: installs the full WMDE environment"
 arch=('any')
@@ -95,13 +96,16 @@ license=('GPL-3.0-only')
 # modemmanager: drives the modems that take AT, QMI or MBIM commands, USB sticks and the ones
 # built into laptops: connection through NetworkManager, SMS, USSD, signal. Its service ships
 # disabled; wmde-desktop.install enables it.
+# wmde-modemmanager-daemon: the same daemon with fixes for the USSD and SMS of Huawei modems,
+# run in place of the stock one, which stays installed as the fallback.
 depends=('wmde-session' 'wmde-files' 'wmde-term' 'wmde-edit' 'wmde-settings' 'wmde-themes'
          'wmde-calc' 'qt6ct'
          'noto-fonts' 'noto-fonts-emoji' 'ttf-dejavu' 'gnu-free-fonts'
          'vulkan-icd-loader' 'vulkan-driver' 'power-profiles-daemon' 'rtkit'
          'accountsservice' 'kernel-modules-hook' 'wmde-components'
          'vlc' 'vlc-plugin-ffmpeg' 'vlc-plugin-ass' 'vlc-plugin-freetype' 'vlc-plugin-pulse'
-         'xdg-terminal-exec' 'usb_modeswitch' 'modemmanager')
+         'xdg-terminal-exec' 'usb_modeswitch' 'modemmanager'
+         'wmde-modemmanager-daemon')
 # TODO (as they land): 'wmde-config' 'inter-font'
 makedepends=('git')
 install="$pkgname.install"
