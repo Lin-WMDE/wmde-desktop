@@ -1,14 +1,28 @@
 # linux-modules-cleanup.service (kernel-modules-hook) removes, at boot, the modules of
 # kernels that are no longer running. The package ships it disabled; without it every
 # kernel update would leave its old modules behind for good.
-post_install() {
+_enable_modules_cleanup() {
   systemctl enable linux-modules-cleanup.service >/dev/null 2>&1 || true
 }
 
-# Only on the upgrade that brings kernel-modules-hook in, so a user who disabled the
-# service later is not overruled on every upgrade.
+# NetworkManager uses ModemManager when it runs and does not start it itself. Enabled, not
+# started: a fresh install runs this in a chroot, an upgrade gets it at the next boot.
+_enable_modem_manager() {
+  systemctl enable ModemManager.service >/dev/null 2>&1 || true
+}
+
+post_install() {
+  _enable_modules_cleanup
+  _enable_modem_manager
+}
+
+# Each service only on the upgrade that brings its package in, so a user who disabled it
+# later is not overruled on every upgrade.
 post_upgrade() {
   if (( $(vercmp "$2" 1.12.0.1) < 0 )); then
-    post_install
+    _enable_modules_cleanup
+  fi
+  if (( $(vercmp "$2" 1.12.3.2) < 0 )); then
+    _enable_modem_manager
   fi
 }

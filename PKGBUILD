@@ -25,7 +25,8 @@ pkgname=wmde-desktop
 # 1.12.2.2: the polkit rule for mounting internal disks.
 # 1.12.3.0: release 1.12.3.
 # 1.12.3.1: vlc and xdg-terminal-exec below.
-pkgver=1.12.3.1
+# 1.12.3.2: usb_modeswitch and modemmanager below.
+pkgver=1.12.3.2
 pkgrel=1
 pkgdesc="WMDE desktop metapackage: installs the full WMDE environment"
 arch=('any')
@@ -85,13 +86,18 @@ license=('GPL-3.0-only')
 # visualizations: that is wmde-component-vlc.
 # xdg-terminal-exec: starts the user's terminal for everything outside the stack. GLib tries
 # it first for launchers with Terminal=true, and its own list has no wmde-term.
+# usb_modeswitch: a USB modem first shows up as a CD-ROM with drivers on it; the udev rule of
+# this package turns it into a modem or a network card. Nothing has to enable it.
+# modemmanager: drives the modems that take AT, QMI or MBIM commands, USB sticks and the ones
+# built into laptops: connection through NetworkManager, SMS, USSD, signal. Its service ships
+# disabled; wmde-desktop.install enables it.
 depends=('wmde-session' 'wmde-files' 'wmde-term' 'wmde-edit' 'wmde-settings' 'wmde-themes'
          'qt6ct'
          'noto-fonts' 'noto-fonts-emoji' 'ttf-dejavu' 'gnu-free-fonts'
          'vulkan-icd-loader' 'vulkan-driver' 'power-profiles-daemon' 'rtkit'
          'accountsservice' 'kernel-modules-hook' 'wmde-components'
          'vlc' 'vlc-plugin-ffmpeg' 'vlc-plugin-ass' 'vlc-plugin-freetype' 'vlc-plugin-pulse'
-         'xdg-terminal-exec')
+         'xdg-terminal-exec' 'usb_modeswitch' 'modemmanager')
 # TODO (as they land): 'wmde-config' 'inter-font'
 makedepends=('git')
 install="$pkgname.install"
