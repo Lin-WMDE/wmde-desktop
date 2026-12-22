@@ -1,0 +1,20 @@
+# Any mobile modem ModemManager drives comes online by itself: NetworkManager needs a profile
+# for it and does not make one. The access point comes from mobile-broadband-provider-info by
+# the operator of the SIM card. No data in roaming: a bill nobody expected is worse than no
+# internet abroad.
+# Deleting the profile sticks: NetworkManager notes that in /etc and leaves this file alone.
+[connection]
+id=Mobile broadband
+uuid=6dcb4ee5-1b11-45ac-b3dc-850b04c3525c
+type=gsm
+multi-connect=3
+
+[gsm]
+auto-config=true
+home-only=true
+
+[ipv4]
+method=auto
+
+[ipv6]
+method=auto

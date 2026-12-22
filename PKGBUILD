@@ -26,7 +26,8 @@ pkgname=wmde-desktop
 # 1.12.3.0: release 1.12.3.
 # 1.12.3.1: vlc and xdg-terminal-exec below.
 # 1.12.3.2: usb_modeswitch and modemmanager below.
-pkgver=1.12.3.2
+# 1.12.3.3: the NetworkManager profile for mobile modems.
+pkgver=1.12.3.3
 pkgrel=1
 pkgdesc="WMDE desktop metapackage: installs the full WMDE environment"
 arch=('any')
@@ -110,4 +111,7 @@ package() {
     hooks/90-wmde-pacnew.hook hooks/95-wmde-reboot-required.hook
   install -Dm755 -t "$pkgdir/usr/lib/wmde" lib/pacnew-merge lib/reboot-required
   install -Dm644 -t "$pkgdir/usr/share/polkit-1/rules.d" polkit/50-wmde-udisks-mount.rules
+  # 600: NetworkManager refuses a profile that others can read.
+  install -Dm600 -t "$pkgdir/usr/lib/NetworkManager/system-connections" \
+    networkmanager/wmde-mobile.nmconnection
 }
