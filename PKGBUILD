@@ -30,7 +30,8 @@ pkgname=wmde-desktop
 # 1.12.3.4: wmde-calc below.
 # 1.12.3.5: modem mode and the port rule for the ZOWEE E3372-325 stick.
 # 1.12.3.6: wmde-modemmanager-daemon below.
-pkgver=1.12.3.6
+# 1.12.4.0: release 1.12.4.
+pkgver=1.12.4.0
 pkgrel=1
 pkgdesc="WMDE desktop metapackage: installs the full WMDE environment"
 arch=('any')
