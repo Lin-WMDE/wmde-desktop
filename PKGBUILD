@@ -34,7 +34,8 @@ pkgname=wmde-desktop
 # 1.12.5.0: release 1.12.5.
 # 1.12.5.1: removal switches off the units the package had switched on.
 # 1.12.5.2: an upgrade does not claim ModemManager, which Plasma brings in as well.
-pkgver=1.12.5.2
+# 1.12.5.3: wmde-font-cjk below.
+pkgver=1.12.5.3
 pkgrel=1
 pkgdesc="WMDE desktop metapackage: installs the full WMDE environment"
 arch=('any')
@@ -56,6 +57,8 @@ license=('GPL-3.0-only')
 # the ENTIRE font database, uncached, once per character. Measured on a VM where six of the
 # nine families did not resolve: 11607 such walks in one wmde-files run, 12 s of CPU and
 # 155 MB of RSS on top of a 45 MB baseline.
+# wmde-font-cjk is outside that list: one 5 MB font that has Chinese, Japanese and Korean, so
+# that they are not empty boxes. noto-fonts-cjk takes about 300 MB, and wins when installed.
 # Vulkan is the ONLY backend compiled into the renderer: iced_wgpu's default feature is
 # wgpu/vulkan (forks/libcosmic/iced/wgpu/Cargo.toml), there is no GL or software backend to
 # fall back on inside wgpu. vulkan-icd-loader carries libvulkan.so.1 and vulkan-driver is the
@@ -105,6 +108,7 @@ license=('GPL-3.0-only')
 depends=('wmde-session' 'wmde-files' 'wmde-term' 'wmde-edit' 'wmde-settings' 'wmde-themes'
          'wmde-calc' 'qt6ct'
          'noto-fonts' 'noto-fonts-emoji' 'ttf-dejavu' 'gnu-free-fonts'
+         'wmde-font-cjk'
          'vulkan-icd-loader' 'vulkan-driver' 'power-profiles-daemon' 'rtkit'
          'accountsservice' 'kernel-modules-hook' 'wmde-components'
          'vlc' 'vlc-plugin-ffmpeg' 'vlc-plugin-ass' 'vlc-plugin-freetype' 'vlc-plugin-pulse'
