@@ -26,18 +26,13 @@ _enable_modem_manager() {
   _enable_unit ModemManager.service
 }
 
-# Versions before 1.12.5.1 kept no list. A unit whose package came in as a dependency was
-# switched on by them; the package of one the user wanted is installed explicitly.
+# Versions before 1.12.5.1 kept no list. kernel-modules-hook that came in as a dependency came
+# with this package, so its unit was switched on here. ModemManager cannot be told apart that
+# way, Plasma brings it in as well: it stays as it is.
 _adopt_units() {
-  local package unit
-  while read -r package unit; do
-    pacman -Qdq "$package" >/dev/null 2>&1 || continue
-    systemctl is-enabled "$unit" >/dev/null 2>&1 || continue
-    _remember_unit "$unit"
-  done <<UNITS
-kernel-modules-hook linux-modules-cleanup.service
-modemmanager ModemManager.service
-UNITS
+  pacman -Qdq kernel-modules-hook >/dev/null 2>&1 || return 0
+  systemctl is-enabled linux-modules-cleanup.service >/dev/null 2>&1 || return 0
+  _remember_unit linux-modules-cleanup.service
 }
 
 post_install() {

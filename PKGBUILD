@@ -33,7 +33,8 @@ pkgname=wmde-desktop
 # 1.12.4.0: release 1.12.4.
 # 1.12.5.0: release 1.12.5.
 # 1.12.5.1: removal switches off the units the package had switched on.
-pkgver=1.12.5.1
+# 1.12.5.2: an upgrade does not claim ModemManager, which Plasma brings in as well.
+pkgver=1.12.5.2
 pkgrel=1
 pkgdesc="WMDE desktop metapackage: installs the full WMDE environment"
 arch=('any')

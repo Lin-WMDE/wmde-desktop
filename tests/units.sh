@@ -32,7 +32,7 @@ fresh() {
 # expect <case> <units left on, space separated>
 expect() {
   local left
-  left=$(ls "$T/on" | tr '\n' ' ')
+  left=$(LC_ALL=C ls "$T/on" | tr '\n' ' ')
   if [[ ${left% } == "$2" && ! -e $T/lib/wmde ]]; then
     echo "ok   $1"
   else
@@ -58,15 +58,14 @@ systemctl enable linux-modules-cleanup.service
 printf 'kernel-modules-hook\nmodemmanager\n' >"$T/asdeps"
 post_upgrade 1.12.5.1-1 1.12.4.0-1
 pre_remove
-expect "upgraded from a version without the list" ""
+expect "upgraded from a version without the list: ModemManager may be another desktop's" "ModemManager.service"
 
 fresh
 systemctl enable ModemManager.service
 systemctl enable linux-modules-cleanup.service
-echo kernel-modules-hook >"$T/asdeps"
 post_upgrade 1.12.5.1-1 1.12.4.0-1
 pre_remove
-expect "the user's own ModemManager outlives an upgrade and a removal" "ModemManager.service"
+expect "the user's own kernel-modules-hook outlives an upgrade and a removal" "ModemManager.service linux-modules-cleanup.service"
 
 fresh
 printf 'kernel-modules-hook\nmodemmanager\n' >"$T/asdeps"
