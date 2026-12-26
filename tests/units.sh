@@ -9,7 +9,7 @@ trap 'rm -rf "$T"' EXIT
 failed=0
 
 # The stand-ins keep the enabled units as files in $T/on; $T/asdeps names the packages that
-# came in as dependencies.
+# came in as dependencies, $T/needed the packages that need modemmanager.
 systemctl() {
   case $1 in
     is-enabled) [[ -e $T/on/$2 ]] ;;
@@ -18,7 +18,13 @@ systemctl() {
     *) echo "unexpected: systemctl $*" >&2; return 1 ;;
   esac
 }
-pacman() { grep -qxF "$2" "$T/asdeps"; }
+pacman() {
+  case $1 in
+    -Qdq) grep -qxF "$2" "$T/asdeps" ;;
+    -Qi) printf 'Name            : %s\nRequired By     : %s\nOptional For    : networkmanager\n' "$2" "$(<"$T/needed")" ;;
+    *) echo "unexpected: pacman $*" >&2; return 1 ;;
+  esac
+}
 
 . "$FORK/wmde-desktop.install"
 _enabled_units=$T/lib/wmde/wmde-desktop.units
@@ -27,6 +33,7 @@ fresh() {
   rm -rf "$T/on" "$T/lib"
   mkdir -p "$T/on"
   : >"$T/asdeps"
+  echo "wmde-desktop  wmde-modemmanager-daemon" >"$T/needed"
 }
 
 # expect <case> <units left on, space separated>
@@ -56,9 +63,18 @@ fresh
 systemctl enable ModemManager.service
 systemctl enable linux-modules-cleanup.service
 printf 'kernel-modules-hook\nmodemmanager\n' >"$T/asdeps"
-post_upgrade 1.12.5.1-1 1.12.4.0-1
+post_upgrade 1.12.5.4-1 1.12.4.0-1
 pre_remove
-expect "upgraded from a version without the list: ModemManager may be another desktop's" "ModemManager.service"
+expect "upgraded from a version without the list: ModemManager goes with WMDE" ""
+
+fresh
+systemctl enable ModemManager.service
+systemctl enable linux-modules-cleanup.service
+printf 'kernel-modules-hook\nmodemmanager\n' >"$T/asdeps"
+echo "modemmanager-qt  wmde-desktop  wmde-modemmanager-daemon" >"$T/needed"
+post_upgrade 1.12.5.4-1 1.12.4.0-1
+pre_remove
+expect "the same with Plasma around: ModemManager stays on" "ModemManager.service"
 
 fresh
 systemctl enable ModemManager.service

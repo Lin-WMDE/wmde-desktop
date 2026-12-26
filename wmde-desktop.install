@@ -28,7 +28,7 @@ _enable_modem_manager() {
 
 # Versions before 1.12.5.1 kept no list. kernel-modules-hook that came in as a dependency came
 # with this package, so its unit was switched on here. ModemManager cannot be told apart that
-# way, Plasma brings it in as well: it stays as it is.
+# way, Plasma brings it in as well: pre_remove looks at who else needs it.
 _adopt_units() {
   pacman -Qdq kernel-modules-hook >/dev/null 2>&1 || return 0
   systemctl is-enabled linux-modules-cleanup.service >/dev/null 2>&1 || return 0
@@ -54,10 +54,23 @@ post_upgrade() {
   fi
 }
 
+# Whether modemmanager is here for WMDE alone: a dependency that no other package asks for.
+_modem_manager_is_ours() {
+  local name names
+  pacman -Qdq modemmanager >/dev/null 2>&1 || return 1
+  names=$(LC_ALL=C pacman -Qi modemmanager 2>/dev/null | sed -n 's/^Required By *: //p')
+  for name in $names; do
+    [[ $name == wmde-* ]] || return 1
+  done
+}
+
 # Before the files go, while the units are still there to be disabled: a package that
 # leaves in the same transaction would leave a dangling link behind.
 pre_remove() {
   local unit
+  if _modem_manager_is_ours; then
+    systemctl disable ModemManager.service >/dev/null 2>&1 || true
+  fi
   [[ -f $_enabled_units ]] || return 0
   while read -r unit; do
     systemctl disable "$unit" >/dev/null 2>&1 || true

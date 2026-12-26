@@ -35,7 +35,8 @@ pkgname=wmde-desktop
 # 1.12.5.1: removal switches off the units the package had switched on.
 # 1.12.5.2: an upgrade does not claim ModemManager, which Plasma brings in as well.
 # 1.12.5.3: wmde-font-cjk below.
-pkgver=1.12.5.3
+# 1.12.5.4: removal switches off ModemManager that only WMDE needed.
+pkgver=1.12.5.4
 pkgrel=1
 pkgdesc="WMDE desktop metapackage: installs the full WMDE environment"
 arch=('any')
